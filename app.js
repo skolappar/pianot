@@ -233,21 +233,23 @@ function layout() {
   L.laneW = kw;
 
   // meny: fyra stora kort (3 låtar + fritt spel)
-  const cols = W > 900 ? 2 : 1;
+  const cols = W > 900 || (W > H && W >= 600) ? 2 : 1; // a phone on its side gets two columns too
   const rows = Math.ceil(4 / cols);
   const mPad = Math.max(18, W * 0.04);
-  const topY = Math.max(120, H * 0.20);
+  const topY = Math.max(130, H * 0.20);
   const cw = (W - mPad * 2 - (cols - 1) * 18) / cols;
-  const ch = Math.min(H > W ? 150 : 196, (H - topY - 20) / rows - 14);
+  const foot = W <= 520 ? 56 : 40; // the credit line and the Lgr22 link are fixed at the bottom
+  const ch = Math.min(H > W ? 150 : 196, (H - topY - 20 - foot) / rows - 14);
   const totalH = rows * ch + (rows - 1) * 14;
-  const topY2 = Math.max(topY, (H - totalH) / 2 + 10);
+  const topY2 = Math.max(topY, (H - foot - totalH) / 2 + 10);
   L.cards = [];
   for (let i = 0; i < 4; i++) {
     const c = i % cols, r = Math.floor(i / cols);
     L.cards.push({ i: i, x: mPad + c * (cw + 18), y: topY2 + r * (ch + 14), w: cw, h: ch });
   }
-  L.done.igen = { x: W / 2 - 220, y: H * 0.66, w: 200, h: 72 };
-  L.done.ny = { x: W / 2 + 20, y: H * 0.66, w: 200, h: 72 };
+  const bw = Math.min(200, (W - 48) / 2); // both buttons fit on a phone
+  L.done.igen = { x: W / 2 - bw - 8, y: H * 0.66, w: bw, h: 72 };
+  L.done.ny = { x: W / 2 + 8, y: H * 0.66, w: bw, h: 72 };
   L.nav = { x: 84, y: 16, w: 66, h: 66 };
 }
 
@@ -815,7 +817,7 @@ function drawMenu() {
     roundRect(c.x, c.y, c.w, c.h, 24); ctx.stroke();
 
     // liten klaviatur som ikon
-    const iw = Math.min(150, c.w * 0.34), ih = iw * 0.62;
+    const iw = Math.min(150, c.w * 0.34, (c.h - 16) / 0.62), ih = iw * 0.62;
     const ix = c.x + 22, iy = c.y + (c.h - ih) / 2;
     for (let k = 0; k < 5; k++) {
       ctx.fillStyle = KEYS[k * 1.4 | 0].col;
@@ -883,6 +885,8 @@ function draw() {
   update(dt);
 
   ctx.clearRect(0, 0, W, H);
+  // the credit line and the Lgr22 link lie over the keys: show them on the menu only
+  if (draw.mode !== S.mode) { draw.mode = S.mode; document.body.classList.toggle('spelar', S.mode !== 'menu'); }
   if (S.mode === 'menu') { drawMenu(); }
   else if (S.mode === 'done') { drawDone(); }
   else {
